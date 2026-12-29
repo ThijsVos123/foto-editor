@@ -1,7 +1,7 @@
 {
   "name": "foto-editor",
   "productName": "Foto Editor",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Foto-editor voor Windows met lagen, selecties, retouche en filters",
   "author": "ThijsVos123",
   "main": "main.js",

@@ -61,8 +61,9 @@ const safe = fn => async (...a) => { try { return { ok: await fn(...a) }; } catc
 ipcMain.handle('versions', safe(() => updater.list()));
 ipcMain.handle('install', safe(async (_e, version) => {
   await updater.install(version, p => { if (!win.isDestroyed()) win.webContents.send('progress', p); });
+  const was = dirty;
   dirty = false; // de gebruiker heeft dit vooraf bevestigd
-  updater.swapAndRestart();
+  try { await updater.swapAndRestart(); } catch (e) { dirty = was; throw e; }
 }));
 
 ipcMain.on('dirty', (_e, v) => { dirty = !!v; });

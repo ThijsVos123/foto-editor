@@ -10,7 +10,7 @@ const { repository } = require('./package.json');
 
 const REPO = repository.replace('github:', '');
 const ASSET = 'FotoEditor.exe';
-const OLDEST = '0.3.1'; // oudere versies kunnen zichzelf niet bijwerken
+const OLDEST = '0.3.2'; // oudere versies kunnen zichzelf niet bijwerken
 const exe = () => process.env.PORTABLE_EXECUTABLE_FILE; // alleen gevuld in de losse exe
 let known = [], busy = false;
 
@@ -91,8 +91,14 @@ function swapAndRestart() {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('PORTABLE_EXECUTABLE') && k !== 'FE_UPDATE_FAILED'));
   env.FE_TARGET = exe();
   const ps = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32/WindowsPowerShell/v1.0/powershell.exe');
-  spawn(ps, ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', Buffer.from(SWAP, 'utf16le').toString('base64')],
-    { detached: true, stdio: 'ignore', windowsHide: true, cwd: path.dirname(exe()), env }).unref();
-  app.quit();
+  const encoded = Buffer.from(SWAP, 'utf16le').toString('base64');
+  // In twee stappen: een direct kindproces wordt door Windows meegesloten met dit programma
+  const start = `Start-Process -FilePath '${ps}' -WindowStyle Hidden -ArgumentList '-NoProfile','-NonInteractive','-EncodedCommand','${encoded}' -ErrorAction Stop`;
+  return new Promise((resolve, reject) => {
+    const fail = () => reject(new Error('Het wisselen van versie kon niet starten.'));
+    const p = spawn(ps, ['-NoProfile', '-NonInteractive', '-Command', start], { stdio: 'ignore', windowsHide: true, cwd: path.dirname(exe()), env });
+    p.on('error', fail);
+    p.on('exit', code => { if (code) return fail(); resolve(); app.quit(); });
+  });
 }
 module.exports = { list, install, swapAndRestart };
