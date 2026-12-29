@@ -1,0 +1,42 @@
+{
+  "name": "foto-editor",
+  "productName": "Foto Editor",
+  "version": "0.3.0",
+  "description": "Foto-editor voor Windows met lagen, selecties, retouche en filters",
+  "author": "ThijsVos123",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --publish never"
+  },
+  "build": {
+    "appId": "local.foto-editor",
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "app/**/*"
+    ],
+    "electronLanguages": [
+      "nl",
+      "en-US"
+    ],
+    "win": {
+      "target": "portable",
+      "signExecutable": false,
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "FotoEditor.exe"
+    },
+    "directories": {
+      "output": "release"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "repository": "github:ThijsVos123/foto-editor"
+}

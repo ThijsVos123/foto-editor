@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src data: blob:">
+<title>Foto Editor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="menubar"><nav id="menus"></nav><span id="doctitle"></span><button id="update" class="primary" hidden></button></header>
+<div id="options"></div>
+<main>
+  <aside id="toolbar"><div id="tools"></div>
+    <div id="colors">
+      <input type="color" id="bg" title="Achtergrondkleur"><input type="color" id="fg" title="Voorgrondkleur">
+      <button id="swap" title="Kleuren wisselen (X)">⇄</button>
+    </div>
+  </aside>
+  <section id="stage">
+    <canvas id="view"></canvas>
+    <div id="start">
+      <img src="icon.svg" alt="" width="96" height="96"><h1>Foto Editor</h1>
+      <button class="primary" id="s-open">Afbeelding openen</button>
+      <button id="s-new">Nieuw maken</button>
+      <p>Of sleep een afbeelding hierheen, of plak er een met Ctrl+V.</p>
+    </div>
+    <div id="textpanel" hidden><textarea id="textarea" rows="2" spellcheck="false" aria-label="Tekst"></textarea></div>
+    <div id="toast" role="status"></div>
+  </section>
+  <aside id="panels">
+    <section class="panel"><h2>Navigator</h2>
+      <canvas id="nav"></canvas>
+      <div class="row"><button id="z-out" title="Uitzoomen">−</button><input type="range" id="z" min="-100" max="100" aria-label="Zoom"><button id="z-in" title="Inzoomen">+</button><output id="z-val"></output></div>
+    </section>
+    <section class="panel grow"><h2>Lagen</h2>
+      <div class="row"><select id="blend" aria-label="Mengmodus"></select><input type="range" id="lop" min="0" max="100" aria-label="Dekking"><output id="lop-val"></output></div>
+      <ul id="layers"></ul>
+      <div class="row foot" id="layerbtns"></div>
+    </section>
+    <section class="panel hist"><h2>Geschiedenis</h2><ol id="history"></ol></section>
+  </aside>
+</main>
+<footer id="status"></footer>
+<script src="core.js"></script>
+<script src="filters.js"></script>
+<script src="tools.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
