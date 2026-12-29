@@ -54,7 +54,7 @@ ipcMain.handle('settings', async (_e, change) => {
     else await fs.rm(shortcut(), { force: true });
   }
   const startMenu = await fs.access(shortcut()).then(() => true, () => false);
-  return { ...s, startMenu, canShortcut: !!exe, version: app.getVersion() };
+  return { ...s, startMenu, canShortcut: !!exe, updateFailed: !!process.env.FE_UPDATE_FAILED, version: app.getVersion() };
 });
 // Fouten als waarde teruggeven, zodat de melding leesbaar blijft
 const safe = fn => async (...a) => { try { return { ok: await fn(...a) }; } catch (e) { return { error: e.message }; } };
@@ -62,9 +62,8 @@ ipcMain.handle('versions', safe(() => updater.list()));
 ipcMain.handle('install', safe(async (_e, version) => {
   await updater.install(version, p => { if (!win.isDestroyed()) win.webContents.send('progress', p); });
   dirty = false; // de gebruiker heeft dit vooraf bevestigd
-  updater.relaunch();
+  updater.swapAndRestart();
 }));
-updater.cleanup();
 
 ipcMain.on('dirty', (_e, v) => { dirty = !!v; });
 ipcMain.handle('open', async () => {

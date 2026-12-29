@@ -8,7 +8,7 @@ function el(tag, props = {}, ...kids) {
 let toastT;
 function toast(m) {
   $('#toast').textContent = m; $('#toast').classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 2200);
+  clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), Math.max(2200, m.length * 70));
 }
 const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
@@ -203,7 +203,7 @@ async function dlgSettings() {
     // Eerste klik vraagt om bevestiging als er werk verloren zou gaan
     if (S.doc && S.dirty && !btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = 'Toch doorgaan'; status.textContent = 'Je hebt werk dat nog niet is opgeslagen. Dat gaat verloren als je nu van versie wisselt.'; return; }
     lock(true); bar.hidden = false; bar.value = 0;
-    onProgress = p => { bar.value = p; status.textContent = p < 1 ? `Versie ${v.version} ophalen, ${Math.round(p * 100)}%` : 'Klaar, het programma start opnieuw op.'; };
+    onProgress = p => { bar.value = p; status.textContent = p < 1 ? `Versie ${v.version} ophalen, ${Math.round(p * 100)}%` : 'Klaar, het programma sluit en start zo opnieuw op.'; };
     const r = await api.install(v.version);
     if (r.error) { lock(false); bar.hidden = true; status.textContent = r.error; }
   };
@@ -231,6 +231,7 @@ function showUpdate(version) {
 }
 $('#update').onclick = dlgSettings;
 if (window.api) api.settings().then(async s => {
+  if (s.updateFailed) toast('Wisselen van versie is mislukt. Sluit alle vensters van Foto Editor en probeer het opnieuw.');
   if (!s.autoCheck) return;
   const r = await api.versions(), v = r.ok && r.ok.versions[0];
   if (v && v.order > 0) showUpdate(v.version);

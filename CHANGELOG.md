@@ -1,5 +1,8 @@
 # Versies
 
+## 0.3.1
+- Bijwerken vanuit het programma werkt nu: het sluit, wisselt van versie en start weer op
+
 ## 0.3.0
 - Instellingen met versiebeheer: controleren op updates, bijwerken en teruggaan naar een oudere versie
 - Op te zoeken via het startmenu van Windows
